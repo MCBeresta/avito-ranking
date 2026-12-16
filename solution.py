@@ -76,8 +76,7 @@ def save_top10(result, path):
     largest = groups.size().max()
     dtype = 'u1' if largest <= 256 else '<u2' if largest <= 65536 else '<u4'
     ordered['position'] = groups.cumcount()
-    ranked = ordered.sort_values(['search_id', 'score', 'item_id'],
-                                 ascending=[True, False, True])
+    ranked = ordered.sort_values(['search_id', 'score', 'item_id'],ascending=[True, False, True])
     top = ranked.groupby('search_id', sort=False).head(10)
     indices = top.position.to_numpy(dtype=dtype).tobytes()
     encoded = base64.b64encode(zlib.compress(indices, level=9)).decode('ascii')
@@ -96,7 +95,6 @@ def validate(train, x, ideal):
             pred = predict(model, x[valid])
             actual = dcg(train[valid], pred)
             scores.append((actual / ideal.loc[actual.index]).mean())
-
         results[name] = np.mean(scores)
         print(f'{name:12} {scores[0]:.6f}  {scores[1]:.6f}  {results[name]:.6f}')
     return results
@@ -108,7 +106,6 @@ def main():
     train = train.loc[active].sort_values('search_id', kind='stable')
     ideal = dcg(train, train.target)
     x = features(train)
-
     results = validate(train, x, ideal)
     best = max(results, key=results.get)
     print('Лучшая модель:', best)
